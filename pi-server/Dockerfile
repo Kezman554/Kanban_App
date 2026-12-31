@@ -45,6 +45,9 @@ WORKDIR /app
 # require('better-sqlite3') resolves for src/database/schema.js.
 COPY pi-server/package.json ./package.json
 RUN npm install --omit=dev --no-audit --no-fund
+# The real package.json carries the app version /health reports; the server's
+# own one above was only for npm install
+COPY package.json ./package.json
 
 # The wrapped data layer, copied unmodified from the repo.
 COPY src/database/schema.js src/database/operations.js src/database/sessionLetters.js ./src/database/

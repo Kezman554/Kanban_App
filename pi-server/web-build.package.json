@@ -1,6 +1,5 @@
 {
   "name": "kanban-web-build",
-  "version": "1.0.0",
   "private": true,
   "description": "Lean dependency set for building the browser board (vite build --config vite.web.config.js). Deliberately excludes electron and better-sqlite3 — neither is needed for the static UI, and skipping them keeps the Pi image build fast and free of native compiles.",
   "dependencies": {

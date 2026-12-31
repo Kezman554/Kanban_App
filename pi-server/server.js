@@ -27,6 +27,9 @@ const fs = require('fs');
 const KanbanDatabase = require('../src/database/operations');
 const { buildSummaryMarkdown } = require('../src/main/vaultSummary');
 const { runVaultExport } = require('./vaultExport');
+// The app's one version number: the repo's root package.json (the Dockerfile
+// puts the same file at /app/package.json).
+const { version: APP_VERSION } = require('../package.json');
 
 const PORT = parseInt(process.env.KANBAN_API_PORT || '8300', 10);
 // The built React board, served as static files from the same origin as the
@@ -70,7 +73,7 @@ function intParam(value, name) {
 
 // --- reads ------------------------------------------------------------------
 
-app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+app.get('/health', (_req, res) => res.json({ status: 'ok', version: APP_VERSION }));
 
 // Aggregate counts — backs the smoke check and the migration-integrity test.
 // Summed from per-project stats so it can never disagree with /projects.

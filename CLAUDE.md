@@ -107,6 +107,11 @@ https://github.com/Kezman554/Kanban_App.git
 - **Commit locally, frequently and without asking:** commit after each completed piece of work (a feature, a fix, a data repair script, a docs update) rather than accumulating one big diff at the end of a session.
 - **Never push to GitHub without Nick's explicit permission** — ask each time; permission for one push does not carry over to the next.
 
+## Versioning
+- major.minor.patch, kept in `package.json` and shown in the app
+- When a change ships, raise minor for a feature or patch for a fix, and give the new version in the report
+- Never raise major without Nick's yes. If a change seems to deserve it, suggest it in the report and say why
+
 ## Progress Log
 
 After completing any significant task (feature, bug fix, investigation with findings, data repair), append a session entry to `docs/progress.txt` without being asked. Follow the existing format (`Session Progress - YYYY-MM-DD` header, numbered sections, "Known gaps / followups"). Date entries by the day the work happened. Small tweaks don't need an entry.
