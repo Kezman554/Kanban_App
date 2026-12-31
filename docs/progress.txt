@@ -2284,3 +2284,31 @@ Session Progress - 2026-11-17 (Sidebar nav selection matches the project list)
 
 Deployed to the Pi (83f7367): pulled, kanban-api rebuilt, smoke test OK
 (558 cards, API == DB). Live CSS index-BhC8FxRc.css has no nav-active.
+
+Session Progress - 2026-12-31 (Version 2.5.0 and the versioning rule)
+=====================================================================
+
+1. Version 2.0.0 -> 2.5.0, under the rule now in CLAUDE.md (Versioning).
+   The 16 deploys since 2.0.0 count to 2.4.3: minors for ee88071 (All
+   Projects tabs), 9d1ba6b (To Be Confirmed filter, blocked cards can't be
+   started or completed), de4b877 (unlock overrides) and 16450ad (project
+   sort), patches for the rest. This change is the next minor.
+2. The number is kept in package.json only. Both Vite builds already read
+   it; GET /health now returns it too ({"status":"ok","version":...}). The
+   Pi image's /app/package.json was pi-server's own, so the Dockerfile
+   copies the root one over it after npm install.
+3. Removed the default 1.0.0 from pi-server/package.json,
+   web-build.package.json and its lock file. package-lock.json keeps npm's
+   copy: raise the number with `npm version X.Y.Z --no-git-tag-version`.
+   New src/version.test.js (node) fails if the two differ or a second
+   number appears in src/ or pi-server/.
+4. Verified: all ten database test files, projectSort and version tests
+   pass; both builds carry 2.5.0.
+
+Deployed to the Pi (20c30a8): live DB backed up first (local
+kanban-2026-12-31-1148.db + B2), image built, then tried on a scratch copy
+of that backup: schema and rows unchanged, so no migration. Swapped in,
+smoke test OK (790 cards, API == DB). Every table's contents identical
+before and after (16 projects, 790 cards). /health says 2.5.0, the live
+bundle carries 2.5.0 / 20c30a8, and POST /export/run committed 790 cards
+across 16 projects to the vault (4b9e148).
