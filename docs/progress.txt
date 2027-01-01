@@ -2312,3 +2312,20 @@ smoke test OK (790 cards, API == DB). Every table's contents identical
 before and after (16 projects, 790 cards). /health says 2.5.0, the live
 bundle carries 2.5.0 / 20c30a8, and POST /export/run committed 790 cards
 across 16 projects to the vault (4b9e148).
+
+Session Progress - 2027-01-01 (Card queue script)
+=================================================
+
+1. New scripts/card-queue.js: next, start, finish and note, so a Claude Code
+   session in any repo can work through one project's cards without the rest
+   of the API. Guide in docs/card-queue.md. No change to the API, database
+   or screens, and no new dependencies, so there is nothing to deploy and
+   the version stays at 2.5.0.
+2. Verified: scripts/card-queue.test.js, 65 checks against a local copy of
+   pi-server/server.js on a temporary database, behind a proxy that can fail,
+   ignore or drop a write. Only seven calls are ever made. Against the Pi,
+   only "next kitchensync" was run, which reads.
+
+Known gaps / followups:
+- The notes route replaces the whole field, so a note typed on the board in
+  the moment between the script's read and its write would be lost.
