@@ -1,6 +1,6 @@
 {
   "name": "kanban-app",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Kanban App built with Electron, React, and Vite",
   "main": "dist-electron/main.js",
   "scripts": {

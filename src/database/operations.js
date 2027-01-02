@@ -1456,19 +1456,35 @@ class KanbanDatabase {
   }
 
   /**
-   * Delete a card and clean up dependency references in other cards
+   * Delete a card and remove its letter from depends_on_cards on the other
+   * cards in the same project. Letters are only unique within a project, so
+   * other boards are never touched.
+   *
+   * external_dependencies elsewhere that name this card are left as they are:
+   * they then resolve as missing, which blocks the card holding them.
    * @param {number} cardId - Card ID to delete
    * @returns {{ deletedLetter: string }}
    */
   deleteCard(cardId) {
     const transaction = this.db.transaction((id) => {
-      const card = this.db.prepare('SELECT id, session_letter FROM cards WHERE id = ?').get(id);
+      const card = this.db.prepare(`
+        SELECT c.id, c.session_letter, p.project_id
+        FROM cards c
+        JOIN subphases s ON c.subphase_id = s.id
+        JOIN phases p ON s.phase_id = p.id
+        WHERE c.id = ?
+      `).get(id);
       if (!card) throw new Error(`Card ${id} not found`);
 
-      // Find all cards whose depends_on_cards contains this letter (broad LIKE search)
-      const dependentCards = this.db.prepare(
-        `SELECT id, depends_on_cards FROM cards WHERE depends_on_cards LIKE ?`
-      ).all(`%${card.session_letter}%`);
+      // Cards in this project whose depends_on_cards may contain the letter.
+      // LIKE is broad (U also finds AU); the exact match is the filter below.
+      const dependentCards = this.db.prepare(`
+        SELECT c.id, c.depends_on_cards
+        FROM cards c
+        JOIN subphases s ON c.subphase_id = s.id
+        JOIN phases p ON s.phase_id = p.id
+        WHERE p.project_id = ? AND c.depends_on_cards LIKE ?
+      `).all(card.project_id, `%${card.session_letter}%`);
 
       // Remove the letter from each dependent card's array
       for (const dep of dependentCards) {
