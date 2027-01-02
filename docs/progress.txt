@@ -2329,3 +2329,34 @@ Session Progress - 2027-01-01 (Card queue script)
 Known gaps / followups:
 - The notes route replaces the whole field, so a note typed on the board in
   the moment between the script's read and its write would be lost.
+
+Session Progress - 2027-01-02 (Deleting a card stays inside its project)
+========================================================================
+
+1. Bug. deleteCard looked for dependent cards on every board, so deleting
+   one project's card U also removed U from depends_on_cards in other
+   projects. Letters are only unique within a project. The search is now
+   limited to the deleted card's project. Version 2.5.1.
+2. New src/database/delete-card.test.js, 10 checks: two projects each with
+   a U and a card depending on it; after deleting one U the other project's
+   stored rows are identical. Two of the checks fail on the old code. All
+   other database tests, the version test and the card queue test pass.
+3. Checked every other place that matches cards by letter (data layer,
+   pi-server, scripts, screens): all are limited to one project, by
+   project_id or by working from one loaded project. Nothing else changed.
+
+Deployed to the Pi (334b560): live DB backed up first (local
+kanban-2027-01-02-1322.db + B2), pulled, kanban-api rebuilt, smoke test OK
+(821 cards, API == DB). /health says 2.5.1 and the container's
+operations.js is identical to the commit's. Deleting gymsync U with the
+container's code on a copy of the live DB changed 3 cards in gymsync and
+none elsewhere (8 projects have cards depending on a U). Every live table
+is identical before and after the deploy.
+
+Known gaps / followups:
+- Deleting a card leaves external_dependencies in other projects pointing
+  at it, by choice. The link then counts as unresolved, so a Not Started
+  card holding it is blocked until the link is edited or overridden, even if
+  the deleted card was Done. If a suffixed letter (C3) is reused, the link
+  attaches to the new card. None of the 45 live links is dangling today.
+- Links wrongly removed by deletions before this fix were not looked for.
